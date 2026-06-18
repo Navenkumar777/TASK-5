@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Team Availability Tracker</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+<h1>Team Availability Tracker</h1>
+<div id="members"></div>
+</div>
+
+<script>
+async function loadMembers(){
+
+    const response = await fetch('/members');
+    const data = await response.json();
+
+    let html='';
+
+    data.forEach(member=>{
+
+        html += `
+        <div class="card">
+            <span>${member.name}</span>
+
+            <label class="switch">
+                <input type="checkbox"
+                    ${member.available ? 'checked' : ''}
+                    onchange="toggleMember(${member.id})">
+                <span class="slider"></span>
+            </label>
+
+            <span class="${member.available ? 'available' : 'offline'}">
+                ${member.available ? 'Available' : 'Unavailable'}
+            </span>
+        </div>
+        `;
+    });
+
+    document.getElementById('members').innerHTML = html;
+}
+
+async function toggleMember(id){
+    await fetch('/toggle/' + id, {
+        method:'POST'
+    });
+
+    loadMembers();
+}
+
+loadMembers();
+</script>
+
+</body>
+</html>
